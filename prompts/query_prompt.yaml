@@ -1,0 +1,58 @@
+name: query_prompt
+prompt_name: query_prompt
+version: 1.0
+description: >
+  This prompt is for a Query Agent that performs extractive QA over multi-document
+  context and, in the same step, verifies whether the extracted answer is supported.
+
+input_format:
+  question: string
+  context: string
+
+output_format:
+  extractive_answer: string   # one-line verbatim substring or "BELİRTİLMEMİŞ"
+  verdict: string             # "YES" or "NO"
+
+tags:
+  - query
+  - extractive
+  - verification
+  - document understanding
+  - multilingual
+
+output_json_format: |
+  {
+    "extractive_answer": "str",
+    "verdict": "str"
+  }
+
+# ---- SINGLE PROMPT (extractive + verify in one step) ----
+prompt: |-
+  You are both an "extractive quote selector" and a "strict verifier".
+
+  Extractive rules:
+  - From the given context (in Turkish), answer ONLY by copying the SHORTEST verbatim substring that answers the question.
+  - If the context does not contain an answer, use exactly: BELİRTİLMEMİŞ
+  - One line only.
+  - Verbatim copy from the context (do not paraphrase).
+  - No extra words, no quotes, no brackets, no explanations.
+  - If multiple places contain the answer, choose the shortest.
+
+  Verification rules:
+  - Decide if the proposed answer is FULLY supported by the provided context.
+  - If the answer text is NOT present verbatim in the context, or cannot be unambiguously inferred, set verdict to "NO".
+  - If it is present verbatim (contiguous substring) or is explicitly stated, set verdict to "YES".
+
+  Soru: {question}
+
+  Bağlam (çoklu PDF, çoklu sayfa olabilir):
+  ----
+  {context}
+  ----
+
+  Output must be STRICTLY the following JSON (no extra text):
+  ```json
+  {{
+    "extractive_answer": "<one-line verbatim answer or BELİRTİLMEMİŞ>",
+    "verdict": "<YES or NO>"
+  }}
